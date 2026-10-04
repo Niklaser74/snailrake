@@ -76,3 +76,16 @@ snailmageddon-repot** utan att först lägga till de här filerna i dess histori
 
 `tests/snailrake.sql`, `tests/snailrake_daily.sql` och `tests/snailrake_snigelpost.sql` körs med MCP `execute_sql`. Det rullar alltid tillbaka och
 slutar med felet `ALL OK (rolled back): …` när allt gick igenom.
+
+## Namn
+
+Namnet på topplistor och i turneringar är kontots: profilnamnet i
+`snails_profiles` (snails.se/account/) när spelaren valt ett, annars det namn
+spelet skickade. Standardnamnet "Snäcka" räknas inte som ett val
+(`20261004100000_snailrake_profile_names.sql`). Regeln sitter i en
+before-trigger på varje tabell med namn (`snailrake_best`, `_weekly`, `_daily`,
+`_entries`), så en ny funktion som skriver namn inte kan glömma den, och
+triggern `snailrake_profile_renamed` på `snails_profiles` tar ett namnbyte på
+kontosidan till alla rader. Ett namn som skrivs i spelet sparas på kontot
+(`net.setName`); `snailrake_rename` finns kvar för äldre klienter.
+Samma regel som i Snailman.

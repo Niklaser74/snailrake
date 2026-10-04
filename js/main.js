@@ -220,7 +220,7 @@ function renderList(ol, rows) {
   }));
 }
 
-// The same name form sits in three panels; saving renames on the server too.
+// The same name form sits in three panels; saving sets the account's name.
 function fillName(form) { form.elements.name.value = playerName(); form.elements.name.placeholder = t('name.anon'); }
 document.querySelectorAll('[data-name-form]').forEach((form) => form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -229,15 +229,16 @@ document.querySelectorAll('[data-name-form]').forEach((form) => form.addEventLis
   form.elements.name.blur();
   const status = form.nextElementSibling?.classList.contains('hint') ? form.nextElementSibling : null;
   try {
-    if (net.signedIn()) await net.rename(name);
+    if (net.signedIn() && name) await net.setName(name);
     if (status) status.textContent = t('name.saved');
     if (form.id === 'over-name') form.hidden = true;
     if (!$('board').hidden) loadBoard();
     if (!$('lobby').hidden) refreshLobby();
   } catch (err) { if (status) status.textContent = t(errorKey(err)); }
 }));
-// A first-time player takes the series profile name if they already have one.
-if (!playerName() && net.available()) net.profileName().then((n) => { if (n && !playerName()) store.set('name', n); });
+// The account's name (snails.se/account/) wins: the server shows it on every
+// board, so the game shows it too. Fetched once per visit, never creates an account.
+if (net.available() && net.signedIn()) net.profileName().then((n) => { if (n) store.set('name', n); });
 
 // ---------- tournaments ----------
 let duration = store.get('tduration', DEFAULT_DURATION);

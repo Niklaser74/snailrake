@@ -72,10 +72,22 @@ export const net = {
   available: () => online.available(),
   signedIn: () => online.signedIn(),
 
-  // The series profile name, if this browser already has an account — never creates one.
+  // The series profile name, if this browser already has an account — never
+  // creates one. "Snäcka" is the default the profile gets for an empty name,
+  // not a choice (the server's snailrake_profile_name says the same).
   async profileName() {
     if (!online.signedIn()) return '';
-    try { return cleanName((await online.rpc('snails_profile'))?.name); } catch { return ''; }
+    try { const n = cleanName((await online.rpc('snails_profile'))?.name); return n === 'Snäcka' ? '' : n; } catch { return ''; }
+  },
+  // A name typed in the game is the account's name: the server shows the
+  // profile name whenever there is one (a trigger on every name column), so it
+  // is saved there, look untouched, and a trigger renames the rows already on
+  // the boards. Only with an account — never creates one.
+  async setName(name) {
+    if (!online.signedIn()) return false;
+    const p = await online.rpc('snails_profile');
+    await online.rpc('snails_profile_set', { p_name: cleanName(name), p_look: p?.look || {} });
+    return true;
   },
 
   board: (period) => online.rpc('snailrake_board', { p_period: period }),
